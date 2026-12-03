@@ -13,7 +13,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-// @RestControllerAdvice - значит: Spring сам перехватывает исключения, выброшенные из контроллеров/сервисов,
+// @RestControllerAdvice - значит: Spring сам перехватывает исключения,
+// выброшенные из !!!! контроллеров или сервисов, вызванных в контроллерах,
 // и отдаёт клиенту JSON в едином формате, без try/catch в каждом контроллере.
 // Нужен, чтобы все ошибки выглядели одинаково.
 // В нем лежат обработчики разных исключений, spring сам при выкидке определенного исключения вызовет нужного пупсика.
