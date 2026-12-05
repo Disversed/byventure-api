@@ -1,6 +1,8 @@
 package com.byventure.byventure_api.mapper;
 
+import com.byventure.byventure_api.dto.response.BudgetResponse;
 import com.byventure.byventure_api.dto.response.TravelListItemResponse;
+import com.byventure.byventure_api.dto.response.TravelResponse;
 import com.byventure.byventure_api.entity.Travel;
 import org.springframework.stereotype.Component;
 
@@ -18,6 +20,19 @@ public class TravelMapper {
                 durationDays(travel),
                 travel.getCreatedAt(),
                 travel.getUpdatedAt()
+        );
+    }
+
+    public TravelResponse toResponse(Travel travel, BudgetResponse budget) {
+        return new TravelResponse(
+                travel.getId(),
+                travel.getTitle(),
+                travel.getStartDate(),
+                travel.getEndDate(),
+                durationDays(travel),
+                travel.getCreatedAt(),
+                travel.getUpdatedAt(),
+                budget
         );
     }
 

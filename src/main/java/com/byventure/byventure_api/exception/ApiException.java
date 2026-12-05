@@ -75,4 +75,31 @@ public class ApiException extends RuntimeException {
                 Map.of()
         );
     }
+
+    public static ApiException notFound(String code, String message) {
+        return new ApiException(
+                HttpStatus.NOT_FOUND,
+                code,
+                message,
+                Map.of()
+        );
+    }
+
+    public static ApiException conflict(String code, String message) {
+        return new ApiException(
+                HttpStatus.CONFLICT,
+                code,
+                message,
+                Map.of()
+        );
+    }
+
+    public static ApiException validation(String field, String message) {
+        return new ApiException(
+                HttpStatus.BAD_REQUEST,
+                "VALIDATION_ERROR",
+                "Проверьте правильность заполнения полей",
+                Map.of(field, message)
+        );
+    }
 }
