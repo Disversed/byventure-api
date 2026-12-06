@@ -32,7 +32,7 @@ public class ExpenseController {
 
     @GetMapping
     public List<ExpenseResponse> list(
-            @PathVariable Long travelId,
+            @PathVariable("travelId") Long travelId,
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorizationHeader
     ) {
         return expenseService.list(travelId, authorizationHeader);
@@ -40,7 +40,7 @@ public class ExpenseController {
 
     @PostMapping
     public ResponseEntity<ExpenseResponse> create(
-            @PathVariable Long travelId,
+            @PathVariable("travelId") Long travelId,
             @Valid @RequestBody CreateExpenseRequest request,
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorizationHeader
     ) {
@@ -51,8 +51,8 @@ public class ExpenseController {
 
     @PutMapping("/{expenseId}")
     public ExpenseResponse update(
-            @PathVariable Long travelId,
-            @PathVariable Long expenseId,
+            @PathVariable("travelId") Long travelId,
+            @PathVariable("expenseId") Long expenseId,
             @Valid @RequestBody UpdateExpenseRequest request,
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorizationHeader
     ) {
@@ -61,8 +61,8 @@ public class ExpenseController {
 
     @DeleteMapping("/{expenseId}")
     public ResponseEntity<Void> delete(
-            @PathVariable Long travelId,
-            @PathVariable Long expenseId,
+            @PathVariable("travelId") Long travelId,
+            @PathVariable("expenseId") Long expenseId,
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorizationHeader
     ) {
         expenseService.delete(travelId, expenseId, authorizationHeader);

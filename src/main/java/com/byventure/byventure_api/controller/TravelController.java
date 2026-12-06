@@ -47,7 +47,7 @@ public class TravelController {
 
     @GetMapping("/{travelId}")
     public TravelResponse get(
-            @PathVariable Long travelId,
+            @PathVariable("travelId") Long travelId,
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorizationHeader
     ) {
         return travelService.get(travelId, authorizationHeader);
@@ -65,7 +65,7 @@ public class TravelController {
 
     @PutMapping("/{travelId}")
     public TravelResponse update(
-            @PathVariable Long travelId,
+            @PathVariable("travelId") Long travelId,
             @Valid @RequestBody UpdateTravelRequest request,
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorizationHeader
     ) {
@@ -74,7 +74,7 @@ public class TravelController {
 
     @DeleteMapping("/{travelId}")
     public ResponseEntity<Void> delete(
-            @PathVariable Long travelId,
+            @PathVariable("travelId") Long travelId,
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorizationHeader
     ) {
         travelService.delete(travelId, authorizationHeader);

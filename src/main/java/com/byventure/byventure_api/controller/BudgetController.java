@@ -25,7 +25,7 @@ public class BudgetController {
 
     @GetMapping
     public BudgetResponse get(
-            @PathVariable Long travelId,
+            @PathVariable("travelId") Long travelId,
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorizationHeader
     ) {
         return budgetService.get(travelId, authorizationHeader);
@@ -33,7 +33,7 @@ public class BudgetController {
 
     @PutMapping
     public BudgetResponse update(
-            @PathVariable Long travelId,
+            @PathVariable("travelId") Long travelId,
             @Valid @RequestBody UpdateBudgetRequest request,
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorizationHeader
     ) {

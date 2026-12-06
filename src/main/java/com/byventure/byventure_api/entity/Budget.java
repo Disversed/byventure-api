@@ -37,7 +37,6 @@ public class Budget {
     @JoinColumn(
             name = "travel_id",
             nullable = false,
-            unique = true,
             foreignKey = @ForeignKey(name = "fk_budget_travel")
     )
     private Travel travel;
