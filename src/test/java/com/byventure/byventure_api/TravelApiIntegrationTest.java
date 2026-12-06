@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -118,6 +119,21 @@ class TravelApiIntegrationTest {
         String otherToken = register("travel_other", "travel_other@example.com");
         mockMvc.perform(get("/api/v1/travels/{travelId}", travelId)
                         .header(HttpHeaders.AUTHORIZATION, bearer(otherToken)))
+                .andExpect(status().isNotFound());
+
+        JsonNode travels = getJson("/api/v1/travels", authorization);
+        assertThat(travels.size()).isEqualTo(1);
+        assertThat(travels.get(0).path("id").asLong()).isEqualTo(travelId);
+
+        JsonNode currentTravel = getJson("/api/v1/travels/current", authorization);
+        assertThat(currentTravel.path("id").asLong()).isEqualTo(travelId);
+
+        mockMvc.perform(delete("/api/v1/travels/{travelId}", travelId)
+                        .header(HttpHeaders.AUTHORIZATION, authorization))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/v1/travels/{travelId}", travelId)
+                        .header(HttpHeaders.AUTHORIZATION, authorization))
                 .andExpect(status().isNotFound());
     }
 
