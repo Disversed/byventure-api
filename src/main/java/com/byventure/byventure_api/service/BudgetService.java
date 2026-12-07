@@ -10,6 +10,7 @@ import com.byventure.byventure_api.exception.ApiException;
 import com.byventure.byventure_api.repository.BudgetCategoryRepository;
 import com.byventure.byventure_api.repository.BudgetRepository;
 import com.byventure.byventure_api.repository.ExpenseRepository;
+import com.byventure.byventure_api.repository.TicketRepository;
 import com.byventure.byventure_api.repository.TravelBudgetCategoryRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +32,7 @@ public class BudgetService {
     private final BudgetCategoryRepository budgetCategoryRepository;
     private final TravelBudgetCategoryRepository travelBudgetCategoryRepository;
     private final ExpenseRepository expenseRepository;
+    private final TicketRepository ticketRepository;
     private final BudgetViewService budgetViewService;
 
     public BudgetService(TravelService travelService,
@@ -38,12 +40,14 @@ public class BudgetService {
                          BudgetCategoryRepository budgetCategoryRepository,
                          TravelBudgetCategoryRepository travelBudgetCategoryRepository,
                          ExpenseRepository expenseRepository,
+                         TicketRepository ticketRepository,
                          BudgetViewService budgetViewService) {
         this.travelService = travelService;
         this.budgetRepository = budgetRepository;
         this.budgetCategoryRepository = budgetCategoryRepository;
         this.travelBudgetCategoryRepository = travelBudgetCategoryRepository;
         this.expenseRepository = expenseRepository;
+        this.ticketRepository = ticketRepository;
         this.budgetViewService = budgetViewService;
     }
 
@@ -119,6 +123,12 @@ public class BudgetService {
                 throw ApiException.conflict(
                         "CATEGORY_IN_USE",
                         "Нельзя убрать категорию, по которой уже есть траты"
+                );
+            }
+            if (ticketRepository.existsByTravel_IdAndCategory_Id(travel.getId(), categoryId)) {
+                throw ApiException.conflict(
+                        "CATEGORY_IN_USE",
+                        "Нельзя убрать категорию, по которой уже есть билеты или брони"
                 );
             }
         }
