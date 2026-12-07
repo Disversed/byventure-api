@@ -10,7 +10,9 @@ import com.byventure.byventure_api.entity.User;
 import com.byventure.byventure_api.exception.ApiException;
 import com.byventure.byventure_api.mapper.TravelMapper;
 import com.byventure.byventure_api.repository.BudgetRepository;
+import com.byventure.byventure_api.repository.EventRepository;
 import com.byventure.byventure_api.repository.ExpenseRepository;
+import com.byventure.byventure_api.repository.TicketRepository;
 import com.byventure.byventure_api.repository.TravelBudgetCategoryRepository;
 import com.byventure.byventure_api.repository.TravelRepository;
 import com.byventure.byventure_api.repository.UserRepository;
@@ -33,6 +35,8 @@ public class TravelService {
     private final BudgetViewService budgetViewService;
     private final BudgetRepository budgetRepository;
     private final ExpenseRepository expenseRepository;
+    private final EventRepository eventRepository;
+    private final TicketRepository ticketRepository;
     private final TravelBudgetCategoryRepository travelBudgetCategoryRepository;
 
     public TravelService(TravelRepository travelRepository,
@@ -42,6 +46,8 @@ public class TravelService {
                          BudgetViewService budgetViewService,
                          BudgetRepository budgetRepository,
                          ExpenseRepository expenseRepository,
+                         EventRepository eventRepository,
+                         TicketRepository ticketRepository,
                          TravelBudgetCategoryRepository travelBudgetCategoryRepository) {
         this.travelRepository = travelRepository;
         this.userRepository = userRepository;
@@ -50,6 +56,8 @@ public class TravelService {
         this.budgetViewService = budgetViewService;
         this.budgetRepository = budgetRepository;
         this.expenseRepository = expenseRepository;
+        this.eventRepository = eventRepository;
+        this.ticketRepository = ticketRepository;
         this.travelBudgetCategoryRepository = travelBudgetCategoryRepository;
     }
 
@@ -127,8 +135,9 @@ public class TravelService {
     public void delete(Long travelId, String authorizationHeader) {
         Travel travel = requireOwnedTravel(travelId, authorizationHeader);
 
-        // Сначала удаляем данные, которыми владеет этот модуль.
-        // events/tickets/publications удаляются своими модулями или блокируются FK.
+        // Сначала удаляем дочерние записи, иначе FK не даст удалить поездку.
+        ticketRepository.deleteAllByTravel_Id(travelId);
+        eventRepository.deleteAllByTravel_Id(travelId);
         expenseRepository.deleteAllByTravel_Id(travelId);
         budgetRepository.deleteByTravel_Id(travelId);
         travelBudgetCategoryRepository.deleteAllByTravel_Id(travelId);
