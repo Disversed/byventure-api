@@ -1,3 +1,4 @@
+
 package com.byventure.byventure_api.entity;
 
 import jakarta.persistence.Column;
@@ -18,6 +19,11 @@ public class Archived {
     private OffsetDateTime archivedAt;
 
     protected Archived() {
+    }
+
+    public Archived(ArchivedId id, OffsetDateTime archivedAt) {
+        this.id = id;
+        this.archivedAt = archivedAt;
     }
 
     public ArchivedId getId() {

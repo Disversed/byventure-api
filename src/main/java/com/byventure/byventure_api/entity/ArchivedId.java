@@ -1,3 +1,4 @@
+
 package com.byventure.byventure_api.entity;
 
 import jakarta.persistence.Column;
@@ -5,30 +6,29 @@ import jakarta.persistence.Embeddable;
 
 import java.io.Serializable;
 import java.util.Objects;
-import java.util.UUID;
 
 @Embeddable
 public class ArchivedId implements Serializable {
 
     @Column(name = "user_id", nullable = false)
-    private UUID userId;
+    private Long userId;
 
     @Column(name = "travel_id", nullable = false)
-    private UUID travelId;
+    private Long travelId;
 
     protected ArchivedId() {
     }
 
-    public ArchivedId(UUID userId, UUID travelId) {
+    public ArchivedId(Long userId, Long travelId) {
         this.userId = userId;
         this.travelId = travelId;
     }
 
-    public UUID getUserId() {
+    public Long getUserId() {
         return userId;
     }
 
-    public UUID getTravelId() {
+    public Long getTravelId() {
         return travelId;
     }
 

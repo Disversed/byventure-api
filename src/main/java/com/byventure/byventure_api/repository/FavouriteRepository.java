@@ -1,3 +1,4 @@
+
 package com.byventure.byventure_api.repository;
 
 import com.byventure.byventure_api.entity.Favourite;
@@ -7,7 +8,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
-import java.util.UUID;
 
 public interface FavouriteRepository
         extends JpaRepository<Favourite, FavouriteId> {
@@ -18,5 +18,5 @@ public interface FavouriteRepository
             WHERE f.id.userId = :userId
             ORDER BY f.addedAt DESC
             """)
-    List<Favourite> findAllByUserId(@Param("userId") UUID userId);
+    List<Favourite> findAllByUserId(@Param("userId") Long userId);
 }

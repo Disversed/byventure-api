@@ -1,14 +1,14 @@
+
 package com.byventure.byventure_api.controller;
 
+import com.byventure.byventure_api.dto.request.CreatePublicationRequest;
 import com.byventure.byventure_api.dto.response.PublicationResponse;
 import com.byventure.byventure_api.service.PublicationService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/publications")
@@ -20,9 +20,16 @@ public class PublicationController {
         this.publicationService = publicationService;
     }
 
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public PublicationResponse createPublication(
+            @Valid @RequestBody CreatePublicationRequest request) {
+        return publicationService.createPublication(request);
+    }
+
     @GetMapping("/user/{userId}")
     public List<PublicationResponse> getUserPublications(
-            @PathVariable UUID userId) {
+            @PathVariable Long userId) {
         return publicationService.getUserPublications(userId);
     }
 }

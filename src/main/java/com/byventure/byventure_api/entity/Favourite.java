@@ -1,3 +1,4 @@
+
 package com.byventure.byventure_api.entity;
 
 import jakarta.persistence.Column;
@@ -18,6 +19,11 @@ public class Favourite {
     private OffsetDateTime addedAt;
 
     protected Favourite() {
+    }
+
+    public Favourite(FavouriteId id, OffsetDateTime addedAt) {
+        this.id = id;
+        this.addedAt = addedAt;
     }
 
     public FavouriteId getId() {

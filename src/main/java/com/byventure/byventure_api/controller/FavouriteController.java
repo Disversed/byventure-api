@@ -1,15 +1,14 @@
 
 package com.byventure.byventure_api.controller;
 
+import com.byventure.byventure_api.dto.request.CreateFavouriteRequest;
 import com.byventure.byventure_api.dto.response.FavouriteResponse;
 import com.byventure.byventure_api.service.FavouriteService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/favourites")
@@ -21,9 +20,16 @@ public class FavouriteController {
         this.favouriteService = favouriteService;
     }
 
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public FavouriteResponse createFavourite(
+            @Valid @RequestBody CreateFavouriteRequest request) {
+        return favouriteService.createFavourite(request);
+    }
+
     @GetMapping("/user/{userId}")
     public List<FavouriteResponse> getUserFavourites(
-            @PathVariable UUID userId) {
+            @PathVariable Long userId) {
         return favouriteService.getUserFavourites(userId);
     }
 }
