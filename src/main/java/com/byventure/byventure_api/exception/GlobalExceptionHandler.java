@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -68,8 +69,7 @@ public class GlobalExceptionHandler {
                         Map.of()
                 ));
     }
-
-    // Запрос на несуществующий адрес - это ошибка клиента (404), а не сервера (500).
+  
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ErrorResponse> handleNoResourceFound(NoResourceFoundException ex) {
         return error(HttpStatus.NOT_FOUND, "NOT_FOUND", "Ресурс не найден: проверьте URL запроса");
@@ -85,7 +85,6 @@ public class GlobalExceptionHandler {
     }
 
     // Если клиент не указал Content-Type: application/json, Spring бросает 415.
-    // Раньше этот случай заворачивался в 500.
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     public ResponseEntity<ErrorResponse> handleMediaTypeNotSupported(HttpMediaTypeNotSupportedException ex) {
         return error(
@@ -96,7 +95,6 @@ public class GlobalExceptionHandler {
     }
 
     // Клиент просит формат ответа, который сервер не умеет отдавать (например, Accept: application/xml).
-    // Тело ответа здесь намеренно пустое: JSON клиент всё равно не примет.
     @ExceptionHandler(HttpMediaTypeNotAcceptableException.class)
     public ResponseEntity<Void> handleMediaTypeNotAcceptable(HttpMediaTypeNotAcceptableException ex) {
         return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).build();

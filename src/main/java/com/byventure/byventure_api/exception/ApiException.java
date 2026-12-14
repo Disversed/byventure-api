@@ -102,4 +102,13 @@ public class ApiException extends RuntimeException {
                 Map.of()
         );
     }
+
+    public static ApiException validation(String field, String message) {
+        return new ApiException(
+                HttpStatus.BAD_REQUEST,
+                "VALIDATION_ERROR",
+                "Проверьте правильность заполнения полей",
+                Map.of(field, message)
+        );
+    }
 }
