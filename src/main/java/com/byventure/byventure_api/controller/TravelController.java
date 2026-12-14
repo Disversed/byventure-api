@@ -1,9 +1,11 @@
 package com.byventure.byventure_api.controller;
 
+import com.byventure.byventure_api.dto.request.CreateTravelPlanRequest;
 import com.byventure.byventure_api.dto.request.CreateTravelRequest;
 import com.byventure.byventure_api.dto.request.UpdateTravelRequest;
 import com.byventure.byventure_api.dto.response.TravelListItemResponse;
 import com.byventure.byventure_api.dto.response.TravelResponse;
+import com.byventure.byventure_api.service.TravelPlanService;
 import com.byventure.byventure_api.service.TravelService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
@@ -26,9 +28,11 @@ import java.util.List;
 public class TravelController {
 
     private final TravelService travelService;
+    private final TravelPlanService travelPlanService;
 
-    public TravelController(TravelService travelService) {
+    public TravelController(TravelService travelService, TravelPlanService travelPlanService) {
         this.travelService = travelService;
+        this.travelPlanService = travelPlanService;
     }
 
     @GetMapping
@@ -61,6 +65,16 @@ public class TravelController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(travelService.create(request, authorizationHeader));
+    }
+
+    @PostMapping("/with-plan")
+    public ResponseEntity<TravelResponse> createWithPlan(
+            @Valid @RequestBody CreateTravelPlanRequest request,
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorizationHeader
+    ) {
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(travelPlanService.create(request, authorizationHeader));
     }
 
     @PutMapping("/{travelId}")
