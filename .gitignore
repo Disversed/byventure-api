@@ -37,3 +37,6 @@ build/
 
 ### Output ###
 /out
+
+### MacOS ###
+.DS_Store

@@ -75,4 +75,31 @@ public class ApiException extends RuntimeException {
                 Map.of()
         );
     }
+
+    public static ApiException forbidden(String message) {
+        return new ApiException(
+                HttpStatus.FORBIDDEN,
+                "FORBIDDEN",
+                message,
+                Map.of()
+        );
+    }
+
+    public static ApiException notFound(String code, String message) {
+        return new ApiException(
+                HttpStatus.NOT_FOUND,
+                code,
+                message,
+                Map.of()
+        );
+    }
+
+    public static ApiException conflict(String code, String message) {
+        return new ApiException(
+                HttpStatus.CONFLICT,
+                code,
+                message,
+                Map.of()
+        );
+    }
 }
