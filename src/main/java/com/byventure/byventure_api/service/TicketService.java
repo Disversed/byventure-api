@@ -41,7 +41,7 @@ public class TicketService {
 
     @Transactional(readOnly = true)
     public List<TicketResponse> list(Long travelId, String authorizationHeader) {
-        Travel travel = travelService.requireOwnedTravel(travelId, authorizationHeader);
+        Travel travel = travelService.requireReadableTravel(travelId, authorizationHeader);
         return ticketRepository.findAllByTravel_IdOrderByTicketDateAscFromTimeAscIdAsc(travel.getId())
                 .stream()
                 .map(ticketMapper::toResponse)

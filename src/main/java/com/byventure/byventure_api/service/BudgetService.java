@@ -53,7 +53,7 @@ public class BudgetService {
 
     @Transactional(readOnly = true)
     public BudgetResponse get(Long travelId, String authorizationHeader) {
-        Travel travel = travelService.requireOwnedTravel(travelId, authorizationHeader);
+        Travel travel = travelService.requireReadableTravel(travelId, authorizationHeader);
         BudgetResponse budget = budgetViewService.build(travel);
         if (budget == null) {
             throw ApiException.notFound("BUDGET_NOT_FOUND", "Бюджет поездки не найден");
