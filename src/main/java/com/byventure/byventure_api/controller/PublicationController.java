@@ -37,10 +37,12 @@ public class PublicationController {
 
     @GetMapping
     public PageResponse<PublicationResponse> getFeed(
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorizationHeader,
             @RequestParam(defaultValue = "0") @Min(value = 0, message = "Номер страницы не может быть отрицательным") int page,
             @RequestParam(defaultValue = "20") @Min(value = 1, message = "Размер страницы должен быть не меньше 1")
             @Max(value = 50, message = "Размер страницы должен быть не больше 50") int size) {
-        return publicationService.getFeed(page, size);
+        Long currentUserId = authService.currentUser(authorizationHeader).id();
+        return publicationService.getFeed(page, size, currentUserId);
     }
 
     @GetMapping("/{id}")
@@ -52,5 +54,14 @@ public class PublicationController {
     public List<PublicationResponse> getUserPublications(
             @PathVariable Long userId) {
         return publicationService.getUserPublications(userId);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deletePublication(
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorizationHeader,
+            @PathVariable Long id) {
+        Long userId = authService.currentUser(authorizationHeader).id();
+        publicationService.deletePublication(userId, id);
     }
 }

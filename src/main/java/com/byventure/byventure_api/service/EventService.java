@@ -30,7 +30,7 @@ public class EventService {
 
     @Transactional(readOnly = true)
     public List<EventResponse> list(Long travelId, String authorizationHeader) {
-        Travel travel = travelService.requireOwnedTravel(travelId, authorizationHeader);
+        Travel travel = travelService.requireReadableTravel(travelId, authorizationHeader);
         return eventRepository.findAllByTravel_IdOrderByEventDateAscEventTimeAscIdAsc(travel.getId())
                 .stream()
                 .map(eventMapper::toResponse)

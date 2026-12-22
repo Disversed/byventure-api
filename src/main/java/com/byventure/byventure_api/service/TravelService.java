@@ -12,6 +12,7 @@ import com.byventure.byventure_api.mapper.TravelMapper;
 import com.byventure.byventure_api.repository.BudgetRepository;
 import com.byventure.byventure_api.repository.EventRepository;
 import com.byventure.byventure_api.repository.ExpenseRepository;
+import com.byventure.byventure_api.repository.PublicationRepository;
 import com.byventure.byventure_api.repository.TicketRepository;
 import com.byventure.byventure_api.repository.TravelBudgetCategoryRepository;
 import com.byventure.byventure_api.repository.TravelRepository;
@@ -38,6 +39,7 @@ public class TravelService {
     private final EventRepository eventRepository;
     private final TicketRepository ticketRepository;
     private final TravelBudgetCategoryRepository travelBudgetCategoryRepository;
+    private final PublicationRepository publicationRepository;
 
     public TravelService(TravelRepository travelRepository,
                          UserRepository userRepository,
@@ -48,7 +50,8 @@ public class TravelService {
                          ExpenseRepository expenseRepository,
                          EventRepository eventRepository,
                          TicketRepository ticketRepository,
-                         TravelBudgetCategoryRepository travelBudgetCategoryRepository) {
+                         TravelBudgetCategoryRepository travelBudgetCategoryRepository,
+                         PublicationRepository publicationRepository) {
         this.travelRepository = travelRepository;
         this.userRepository = userRepository;
         this.authService = authService;
@@ -59,6 +62,7 @@ public class TravelService {
         this.eventRepository = eventRepository;
         this.ticketRepository = ticketRepository;
         this.travelBudgetCategoryRepository = travelBudgetCategoryRepository;
+        this.publicationRepository = publicationRepository;
     }
 
     @Transactional(readOnly = true)
@@ -72,7 +76,7 @@ public class TravelService {
 
     @Transactional(readOnly = true)
     public TravelResponse get(Long travelId, String authorizationHeader) {
-        return toResponse(requireOwnedTravel(travelId, authorizationHeader));
+        return toResponse(requireReadableTravel(travelId, authorizationHeader));
     }
 
     @Transactional(readOnly = true)
@@ -154,6 +158,24 @@ public class TravelService {
         User user = currentUser(authorizationHeader);
         return travelRepository.findByIdAndUser_Id(travelId, user.getId())
                 .orElseThrow(() -> ApiException.notFound("TRAVEL_NOT_FOUND", "Поездка не найдена"));
+    }
+
+    /**
+     * Чтение поездки доступно владельцу и любому авторизованному пользователю,
+     * если поездка опубликована в ленте. Изменение и удаление остаются только для владельца.
+     */
+    @Transactional(readOnly = true)
+    public Travel requireReadableTravel(Long travelId, String authorizationHeader) {
+        User user = currentUser(authorizationHeader);
+        Travel owned = travelRepository.findByIdAndUser_Id(travelId, user.getId()).orElse(null);
+        if (owned != null) {
+            return owned;
+        }
+        if (publicationRepository.existsByTravelId(travelId)) {
+            return travelRepository.findById(travelId)
+                    .orElseThrow(() -> ApiException.notFound("TRAVEL_NOT_FOUND", "Поездка не найдена"));
+        }
+        throw ApiException.notFound("TRAVEL_NOT_FOUND", "Поездка не найдена");
     }
 
     private User currentUser(String authorizationHeader) {
