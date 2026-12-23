@@ -29,6 +29,9 @@ public class User {
     @Column(name = "username", nullable = false, length = 30)
     private String username;
 
+    @Column(name = "display_name", length = 30)
+    private String displayName;
+
     @Column(name = "contact", nullable = false, length = 254)
     private String contact;
 
@@ -43,6 +46,7 @@ public class User {
 
     public User(String username, String contact, String passwordHash, String avatarUrl) {
         this.username = username;
+        this.displayName = username;
         this.contact = contact;
         this.passwordHash = passwordHash;
         this.avatarUrl = avatarUrl;
@@ -56,6 +60,10 @@ public class User {
         return username;
     }
 
+    public String getDisplayName() {
+        return displayName;
+    }
+
     public String getContact() {
         return contact;
     }
@@ -66,5 +74,10 @@ public class User {
 
     public String getAvatarUrl() {
         return avatarUrl;
+    }
+
+    public void updateProfile(String displayName, String avatarUrl) {
+        this.displayName = displayName;
+        this.avatarUrl = avatarUrl;
     }
 }

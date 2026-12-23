@@ -27,6 +27,11 @@ spring:
 server:
   port: ${SERVER_PORT:8080}
 
+cloudinary:
+  cloud-name: ${CLOUDINARY_CLOUD_NAME:e8mmqadg}
+  api-key: ${CLOUDINARY_API_KEY:494584239974172}
+  api-secret: ${CLOUDINARY_API_SECRET:Xac6C3HNMCA2oMkY40rrG1jmWi0}
+
 logging:
   level:
     com.byventure: DEBUG

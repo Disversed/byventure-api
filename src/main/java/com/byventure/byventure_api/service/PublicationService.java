@@ -6,8 +6,8 @@ import com.byventure.byventure_api.dto.response.PublicationResponse;
 import com.byventure.byventure_api.entity.Publication;
 import com.byventure.byventure_api.exception.ApiException;
 import com.byventure.byventure_api.mapper.PublicationMapper;
+import com.byventure.byventure_api.repository.FavouriteRepository;
 import com.byventure.byventure_api.repository.PublicationRepository;
-import com.byventure.byventure_api.repository.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -17,23 +17,24 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class PublicationService {
 
     private final PublicationRepository publicationRepository;
+    private final FavouriteRepository favouriteRepository;
     private final PublicationMapper publicationMapper;
-    private final UserRepository userRepository;
     private final TravelAccessService travelAccessService;
 
     public PublicationService(
             PublicationRepository publicationRepository,
+            FavouriteRepository favouriteRepository,
             PublicationMapper publicationMapper,
-            UserRepository userRepository,
             TravelAccessService travelAccessService) {
         this.publicationRepository = publicationRepository;
+        this.favouriteRepository = favouriteRepository;
         this.publicationMapper = publicationMapper;
-        this.userRepository = userRepository;
         this.travelAccessService = travelAccessService;
     }
 
@@ -67,7 +68,7 @@ public class PublicationService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<PublicationResponse> getFeed(int page, int size) {
+    public PageResponse<PublicationResponse> getFeed(int page, int size, Long excludeUserId) {
         Pageable pageable = PageRequest.of(
                 page,
                 size,
@@ -75,7 +76,7 @@ public class PublicationService {
         );
 
         Page<PublicationResponse> result = publicationRepository
-                .findAll(pageable)
+                .findAllByUserIdNot(excludeUserId, pageable)
                 .map(publicationMapper::toResponse);
 
         return PageResponse.of(result);
@@ -83,14 +84,26 @@ public class PublicationService {
 
     @Transactional(readOnly = true)
     public List<PublicationResponse> getUserPublications(Long userId) {
-        if (!userRepository.existsById(userId)) {
-            throw ApiException.notFound("USER_NOT_FOUND", "Пользователь не найден");
-        }
-
         return publicationRepository
                 .findAllByUserIdOrderByPublishedAtDesc(userId)
                 .stream()
                 .map(publicationMapper::toResponse)
                 .toList();
+    }
+
+    @Transactional
+    public void deletePublication(Long userId, Long publicationId) {
+        Publication publication = publicationRepository.findById(publicationId)
+                .orElseThrow(() -> ApiException.notFound(
+                        "PUBLICATION_NOT_FOUND",
+                        "Публикация не найдена"
+                ));
+
+        if (!Objects.equals(publication.getUserId(), userId)) {
+            throw ApiException.forbidden("Нет доступа к удалению чужой публикации");
+        }
+
+        favouriteRepository.deleteAllByPublicationId(publicationId);
+        publicationRepository.delete(publication);
     }
 }
